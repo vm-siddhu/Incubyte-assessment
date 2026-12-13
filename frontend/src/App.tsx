@@ -94,6 +94,7 @@ export default function App() {
   function handleAuthSuccess(auth: AuthResponse) {
     localStorage.setItem(TOKEN_KEY, auth.token);
     localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
+    setLoadingEvents(true);
     setToken(auth.token);
     setUser(auth.user);
     setActiveTab('events');
