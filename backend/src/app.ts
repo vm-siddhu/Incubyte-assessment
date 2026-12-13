@@ -4,8 +4,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { createAuthMiddleware } from './middleware/authMiddleware';
 import { errorHandler } from './middleware/errorHandler';
 import { UserRepository } from './repositories/userRepository';
+import { EventRepository } from './repositories/eventRepository';
 import { createAuthRouter } from './routes/authRoutes';
+import { createEventRouter } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { EventService } from './services/eventService';
 
 export interface AppDependencies {
   db: DatabaseSync;
@@ -27,15 +30,13 @@ export function createApp({ db, jwtSecret, corsOrigin }: AppDependencies): Expre
   });
 
   const userRepository = new UserRepository(db);
+  const eventRepository = new EventRepository(db);
   const authService = new AuthService(userRepository, jwtSecret);
+  const eventService = new EventService(eventRepository);
   const authenticate = createAuthMiddleware(authService);
 
   app.use('/api/auth', createAuthRouter(authService));
-
-  // Protected route placeholder for Phase 2 JWT middleware verification; replaced by eventsRouter in Phase 3
-  app.get('/api/events', authenticate, (_req, res) => {
-    res.json({ events: [] });
-  });
+  app.use('/api/events', authenticate, createEventRouter(eventService));
 
   app.use(errorHandler);
   return app;
