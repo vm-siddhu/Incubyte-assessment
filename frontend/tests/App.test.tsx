@@ -145,7 +145,9 @@ describe('StagePass SPA (TDD)', () => {
       expect(screen.getByText('Software Craft Summit')).toBeInTheDocument();
     });
 
-    const bookButtons = screen.getAllByRole('button', { name: /book|sold out|started/i });
+    const bookButtons = screen.getAllByRole('button', {
+      name: /book tickets|sold out|event started/i,
+    });
     expect(bookButtons[0]).toBeEnabled();
     expect(bookButtons[1]).toBeDisabled();
     expect(bookButtons[2]).toBeDisabled();
