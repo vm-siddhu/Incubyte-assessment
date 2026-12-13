@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+backend/data/
+
+# Test coverage & temporary artifacts
+coverage/
+*.lcov
+*.bundle
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
