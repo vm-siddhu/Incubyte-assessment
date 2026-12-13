@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { z } from 'zod';
 import { requireAdmin } from '../middleware/authMiddleware';
+import { BookingService } from '../services/bookingService';
 import { EventService } from '../services/eventService';
 
 const createEventSchema = z.object({
@@ -19,6 +20,10 @@ const addSeatsSchema = z.object({
   seats: z.number().int().min(1),
 });
 
+const bookTicketsSchema = z.object({
+  tickets: z.number().int().min(1),
+});
+
 function parseOptionalNumber(val: unknown): number | undefined {
   if (val === undefined || val === null || val === '') return undefined;
   const num = Number(val);
@@ -32,7 +37,10 @@ function getParam(value: string | string[]): string {
 /**
  * Creates protected Express router for event browsing, search, and admin management.
  */
-export function createEventRouter(eventService: EventService): Router {
+export function createEventRouter(
+  eventService: EventService,
+  bookingService: BookingService,
+): Router {
   const router = Router();
 
   router.get('/', (req: Request, res: Response, next: NextFunction) => {
@@ -119,6 +127,16 @@ export function createEventRouter(eventService: EventService): Router {
       const { seats } = addSeatsSchema.parse(req.body);
       const event = eventService.addSeats(getParam(req.params.id), seats);
       res.json({ event });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/:id/book', (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { tickets } = bookTicketsSchema.parse(req.body);
+      const result = bookingService.bookTickets(req.user!.sub, getParam(req.params.id), tickets);
+      res.status(201).json(result);
     } catch (error) {
       next(error);
     }
